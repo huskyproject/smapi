@@ -1113,21 +1113,21 @@ static sword _XPENTRY JamKillMsg(MSGA * jm, dword msgnum)
     Jam_WriteHdrInfo(Jmd);
 #endif
 
-    if(Jmd->actmsg_read)
+    if(Jmd->actmsg_read && Jmd->actmsg)
     {
-        dword i;
-
-        for(i = 0; i < Jmd->HdrInfo.ActiveMsgs; i++)
-        {
-            freejamsubfield(Jmd->actmsg[i].subfield);
-        }
-        pfree(Jmd->actmsg);
-        Jmd->actmsg_read = 0;
-        Jmd->actmsg      = NULL;
+        /* Remove the killed message from the list in memory. Reading the
+           whole area again after each kill made mass deletes quadratic. */
+        freejamsubfield(Jmd->actmsg[msgnum - 1].subfield);
+        memmove(&(Jmd->actmsg[msgnum - 1]), &(Jmd->actmsg[msgnum]),
+                (jm->num_msg - msgnum) * sizeof(JAMACTMSG));
+        jm->num_msg--;
+        Jmd->HdrInfo.ActiveMsgs = jm->num_msg;
     }
-
-    Jam_ActiveMsgs(jm);
-    jm->num_msg = Jmd->HdrInfo.ActiveMsgs;
+    else
+    {
+        Jam_ActiveMsgs(jm);
+        jm->num_msg = Jmd->HdrInfo.ActiveMsgs;
+    }
     JamUnlock(jm);
     return 0;
 } /* JamKillMsg */
