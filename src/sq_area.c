@@ -295,7 +295,8 @@ static unsigned near _SquishFillBaseHeader(SQBASE * psqb, byte * szName)
     psqb->skip_msg   = 0L;
     psqb->high_water = 0L;
     psqb->uid        = 1L;
-    (void)strcpy((char *)(psqb->base), (char *)szName);
+    (void)strncpy((char *)(psqb->base), (char *)szName, sizeof(psqb->base) - 1);
+    psqb->base[sizeof(psqb->base) - 1] = '\0';
     psqb->begin_frame     = NULL_FRAME;
     psqb->last_frame      = NULL_FRAME;
     psqb->free_frame      = NULL_FRAME;
